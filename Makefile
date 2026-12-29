@@ -11,7 +11,7 @@ COMMON_REVISION := 40229eeab44333eb49039826aca43e6e70e5259b
 COMMON_VERSION := 1.19.98
 COMMON_BUILD_DIR := $(abspath $(BUILD_DIR))/common
 COMMON_ARCHIVE := $(COMMON_BUILD_DIR)/libinfiltratr-common.a
-DEPENDENCIES := glib-2.0 icu-i18n
+DEPENDENCIES := glib-2.0
 SOURCES := $(shell find src -type f -name '*.c' | LC_ALL=C sort)
 TARGET := $(BUILD_DIR)/$(RESOURCE_NAME).so
 ifneq ($(strip $(DEPENDENCIES)),)
@@ -22,7 +22,7 @@ DEP_LIBS := $(shell $(PKG_CONFIG) --libs glib-2.0)
 endif
 CPPFLAGS += -I$(COMMON_DIR)/include -Iinclude -Isrc -Isrc/support -Isrc/calendars -Isrc/calendars/engine -Isrc/clocks \
     -include include/provider-config.h -DGETTEXT_PACKAGE=\"infiltrator-calendar-indian\" \
-    -DU_DISABLE_RENAMING=1 -DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_74 \
+    -DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_74 \
     -DGLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_2_74
 CFLAGS ?= -O2 -g
 CFLAGS += -std=c11 -fPIC -fvisibility=hidden -ffunction-sections -fdata-sections \

@@ -2,18 +2,19 @@
 /* Independently installed calendar. No Calendar application ABI is exported. */
 #include <infiltratr/core.h>
 #include <infiltratr/temporal_calendar.h>
+#ifndef _WIN32
+#include <langinfo.h>
+#endif
 #include "calendar-engine-types.h"
 #include "calendar-arithmetic.h"
 #include "calendar-custom.h"
 #include "calendar-historical.h"
 #include "calendar-swedish.h"
-#include "icu-calendar.h"
 #include "catalogue.h"
 #include "julian-day.h"
 #include <string.h>
 
-/* The ICU-backed formatter and the arithmetic callbacks share this
- * UTC-noon domain. Reject before narrowing extreme JDNs into civil fields. */
+/* Keep the established conversion limits on all operations. */
 static bool provider_jdn_supported(int64_t jdn)
 {
     return jdn >= INT64_C(2440588) - INT64_C(100000000) &&
@@ -36,23 +37,51 @@ static bool format(const InfiltratrTemporalCalendarProvider *self,
     int64_t jdn, InfiltratrTemporalCalendarDatePart part,
     char *buffer, size_t capacity, size_t *length)
 {
-    gchar *text;
-    CalendarCalendarFields validated_fields;
-    (void)self;
-    if (buffer == NULL || capacity == 0U || !provider_jdn_supported(jdn) ||
-        part < INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_DAY ||
+    // Format the very same fields used for conversion and navigation.
+    InfiltratrTemporalCalendarFields date;
+    if (!buffer || capacity == 0U || part < INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_DAY ||
         part > INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL ||
-        !calendar_arithmetic_fields_from_jdn(RESOURCE_MODE, jdn, &validated_fields))
-        return false;
-    /* Field conversion owns supported chronology. Formatting must not ask
-     * ICU to invent dates outside a bounded arithmetic provider's range. */
-    text = calendar_icu_format(RESOURCE_MODE, RESOURCE_KEYWORD, jdn, (CalendarDatePart)part);
-    if (text == NULL || *text == '\0') { g_free(text); return false; }
-    const size_t size = strlen(text);
-    if (size >= capacity) { g_free(text); return false; }
-    memcpy(buffer,text,size+1U);
-    if (length != NULL) *length=size;
-    g_free(text);
+        !fields(self, jdn, &date)) return false;
+    static const char *const months[] = {"Chaitra", "Vaisakha", "Jyaistha", "Asadha", "Sravana", "Bhadra", "Asvina", "Kartika", "Agrahayana", "Pausa", "Magha", "Phalguna"};
+    if (date.month < 1 || (size_t)date.month > G_N_ELEMENTS(months)) return false;
+    const int w = (int)((jdn % 7 + 7) % 7);
+    static const char *const days[] = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+    const char *weekday = days[w];
+    const char *month = months[date.month - 1];
+#ifndef _WIN32
+    const char *day_name = nl_langinfo((nl_item)(DAY_1 + ((w + 1) % 7)));
+    if (day_name && *day_name && g_utf8_validate(day_name, -1, NULL)) weekday = day_name;
+#endif
+    const char *language = g_get_language_names()[0];
+    const gboolean local = language && strncmp(language, "hi", 2U) == 0;
+    if (local) {
+        static const char *const translated[] = {"चैत्र", "वैशाख", "ज्येष्ठ", "आषाढ़", "श्रावण", "भाद्र", "अश्विन", "कार्तिक", "अग्रहायण", "पौष", "माघ", "फाल्गुन"};
+        static const char *const names[] = {"सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"};
+        weekday = names[w];
+        month = translated[date.month - 1];
+    }
+    char year[96];
+    const char *prefix = "";
+    g_snprintf(year, sizeof year, "%s%s%" G_GINT64_FORMAT, prefix, "", (gint64)date.year);
+    gchar *result = NULL;
+    switch (part) {
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_DAY: result = g_strdup_printf("%d", date.day); break;
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_MONTH: result = g_strdup(month); break;
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_YEAR: result = g_strdup(year); break;
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_SHORT:
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL: {
+        const gboolean full = part == INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL;
+        result = g_strdup_printf("%s%s%d %s %s%s", full ? weekday : "", full ? ", " : "",
+                                 date.day, month, year, "");
+        break;
+    }
+    default: return false;
+    }
+    const size_t size = strlen(result);
+    if (size >= capacity) { g_free(result); return false; }
+    memcpy(buffer, result, size + 1U);
+    if (length) *length = size;
+    g_free(result);
     return true;
 }
 static bool start(const InfiltratrTemporalCalendarProvider *self,
