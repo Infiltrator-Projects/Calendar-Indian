@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Calendar chronology stays local; Common owns shared native build/ABI tooling.
+# Calendar chronology stays local; Common provides the shared ABI.
 .DEFAULT_GOAL := all
 CC ?= cc
 PKG_CONFIG ?= pkg-config
@@ -7,7 +7,7 @@ BUILD_DIR ?= build
 PROVIDER_REPOSITORY := Calendar-Indian
 RESOURCE_NAME := Indian National Saka Calendar
 COMMON_DIR := common
-COMMON_REVISION := d86d4861c71677421f9e2ce2eb9899d02f3164ed
+COMMON_REVISION := 40229eeab44333eb49039826aca43e6e70e5259b
 COMMON_VERSION := 1.19.98
 COMMON_BUILD_DIR := $(abspath $(BUILD_DIR))/common
 COMMON_ARCHIVE := $(COMMON_BUILD_DIR)/libinfiltratr-common.a
@@ -55,8 +55,8 @@ clean:
 
 .PHONY: release deb native-deb
 release:
-	bash common/calendar-tools/build.sh release
+	bash packaging/installer/build.sh release
 deb:
-	bash common/calendar-tools/build.sh deb --profile portable
+	bash packaging/installer/build.sh deb --profile portable
 native-deb:
-	bash common/calendar-tools/build.sh deb --profile aggressive
+	bash packaging/installer/build.sh deb --profile aggressive
