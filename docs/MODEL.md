@@ -1,46 +1,7 @@
-# Indian National Saka Calendar — computational and historical model
+# Indian National Saka Calendar · model
 
-| Field | Value |
-| --- | --- |
-| Stable provider ID | `indian` |
-| Resource kind | `calendar` |
-| Canonical compiled name | `Indian National Saka Calendar.so` |
-| Intended installation | `/System/Resources/Calendars/Indian National Saka Calendar.so` |
+[Complete reference](reference/README.md) · [Rebuild and test](reference/REBUILD.md) · [Coverage register](reference/COVERAGE.md)
 
-## Maintained model
+The Indian national civil calendar was introduced in 1957. Its Śaka era begins the modern civil year in March. The first month is Chaitra. Its structure differs from regional lunisolar pañcāṅgas and from calendars that start a month at a lunar phase.
 
-Modern Indian National/Saka calendar derived from the proleptic Gregorian year.
-
-## Historical scope / fidelity limitation
-
-**Implemented interpretation:** Indian National Saka calendar.
-
-**Fidelity boundary:** Adopted modern national calendar; does not stand in for every earlier Indian regional calendar.
-
-This is an account of the implemented model, not a claim that a particular mathematical projection was observed or officially used in every historical period. Where the source model uses approximations, retrospective continuation or external ICU/CLDR authorities, that distinction must remain explicit.
-
-## Observable behaviour
-
-The provider owns fields, localized formatting, period starts and navigation. Field extraction determines the supported date domain; every other operation must reject the same invalid input. Switching calendar presentation cannot rewrite canonical instants or event ordering.
-
-## Unsupported inputs and reproducibility
-
-Missing providers are unavailable; consumers must not substitute a different provider with a similar name. Malformed or out-of-range inputs must return an explicit failure without modifying outputs. Module metadata must convey its true ID and kind, independent of filename ordering.
-
-## Provenance
-
-The model and boundary above are documented from the current resource build map, Calendar model matrix and Common historical-fidelity audit. Independent qualification and unresolved limitations are now recorded in [the forensic audit](FORENSIC-AUDIT.md).
-
-- [Libraries/Common temporal sources](https://github.com/Infiltrator-Projects/Libraries/tree/main/resources/temporal)
-- [Current canonical build catalogue](https://github.com/Infiltrator-Projects/Libraries/blob/main/resources/temporal/Makefile)
-- [Calendar chronology and clock models](https://github.com/Infiltrator-Projects/Calendar/blob/main/docs/MODELS.md)
-- [Historical fidelity audit](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_HISTORICAL_FIDELITY.md)
-- [Temporal discovery and executable provider ABI](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_PROVIDERS.md)
-
-## Source copy status
-
-The model-specific implementation and required helpers are now copied into this repository. Its behaviour was compared with the original Common 1.19.78 provider; this adds copy-regression evidence, not a new independent historical audit. See [source provenance](../SOURCE.md) and [validation results](../VALIDATION-RESULTS.json). The original Common implementation remains in place.
-
-## Display and dependencies
-
-The module uses its own calculated fields for all five display formats. It uses GLib and the system C library, with no ICU build or runtime requirement. Month and era data are part of the provider. English is the fallback for calendar-specific names without a matching translation.
+Let G=Y+78. The first day is Gregorian 22 March of G, advanced to 21 March in a Gregorian leap year. Chaitra has 30 or 31 days accordingly. Months 2–6 each have 31 days. Months 7–12 each have 30. To decode a Gregorian date try G equal to its year. If it precedes Chaitra, decrement G and calculate the previous start. Walk the lengths from there. Month and year moves use Śaka labels.
