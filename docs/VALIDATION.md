@@ -1,3 +1,5 @@
+> Historical notes for the previous implementation at `f0b8acc37efd`. See the [current build and test](../README.md#build-and-test).
+
 # Indian National Saka Calendar — copy validation
 
 ## Completed checks
