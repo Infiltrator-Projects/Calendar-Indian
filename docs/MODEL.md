@@ -1,6 +1,6 @@
 # Indian National Saka Calendar · model
 
-[Complete reference](reference/README.md) · [Rebuild and test](reference/REBUILD.md) · [Coverage register](reference/COVERAGE.md)
+[Reference manual, reconstruction and verification (PDF)](GUIDE.pdf)
 
 The Indian national civil calendar was introduced in 1957. Its Śaka era begins the modern civil year in March. The first month is Chaitra. Its structure differs from regional lunisolar pañcāṅgas and from calendars that start a month at a lunar phase.
 
