@@ -23,3 +23,7 @@ The portable resource is `build/Indian National Saka Calendar.so`. Use `make deb
 ## Model boundary
 
 The extension before adoption is for conversion. It cannot stand in for a regional religious almanac. The provider has no tithi, stellar mansion or festival field.
+
+## Installed files
+
+The portable and native packages install `/System/Libraries/Calendars/Indian National Saka.so` and `/System/Resources/Manuals/Calendars/Indian National Saka.pdf`. The package identifier remains `calendar-indian`.
