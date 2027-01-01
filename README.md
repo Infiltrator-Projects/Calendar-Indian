@@ -2,9 +2,9 @@
 
 The Indian national civil calendar was introduced in 1957. Its Śaka era begins the modern civil year in March. The first month is Chaitra. Its structure differs from regional lunisolar pañcāṅgas and from calendars that start a month at a lunar phase.
 
-The InfiltratorOS calendar resource `indian` implements the rules in the [Indian National Saka Calendar manual](docs/GUIDE.pdf). The PDF includes the historical convention, calculations, numerical limits, worked examples, vocabulary, public interface, reconstruction procedure, tests and sources.
+The InfiltratorOS calendar resource `indian` implements the rules in the [Indian National Saka Calendar manual](docs/GUIDE.pdf). The PDF includes the historical convention, calculations, numerical limits, worked examples, vocabulary, public interface, reconstruction procedure and tests.
 
-- [History, cultural use, regional variants and annotated sources](docs/HISTORY.md) · also in the [manual](docs/GUIDE.pdf#page=13) from page 13
+- [History, cultural use and regional variants](docs/HISTORY.md) · also in the [manual](docs/GUIDE.pdf#page=13) from page 13
 - [Source history](SOURCE.md)
 
 ## Build and verify
